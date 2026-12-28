@@ -67,10 +67,10 @@
   "action_name_reserved": "I nomi di azione che iniziano con \"{{0}}\" sono riservati agli eventi interni del motore. Scegli un nome diverso.",
   "action_name_reserved_title": "Nome riservato!",
 
-  "point_concept_creation": "Impossibile creare il punteggio.",
+  "point_concept_creation": "Impossibile salvare il punteggio. Il nome potrebbe essere già in uso.",
   "point_concept_creation_title": "Creazione fallita!",
 
-  "badge_creation": "Impossibile creare la collezione di medaglie.",
+  "badge_creation": "Impossibile salvare la collezione di medaglie. Il nome potrebbe essere già in uso.",
   "badge_creation_title": "Creazione fallita!",
 
   "challenge_creation": "Impossibile creare il modello di sfida.",

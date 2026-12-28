@@ -152,6 +152,10 @@ drlGenerator.forBlock['drool_field_constraint'] = function (block: Block): strin
     return `${II}${constraintText(block)}`
 }
 
+drlGenerator.forBlock['drool_bound_field_constraint'] = function (block: Block): string {
+    return `${II}${constraintText(block)}`
+}
+
 drlGenerator.forBlock['drool_binding_constraint'] = function (block: Block): string {
     return `${II}${constraintText(block)}`
 }
@@ -333,11 +337,14 @@ function buildConstraints(block: Block): string {
 
 function constraintText(block: Block): string {
     switch (block.type) {
-        case 'drool_field_constraint': {
+        case 'drool_field_constraint':
+        case 'drool_bound_field_constraint': {
+            const binding = (block.getFieldValue('BINDING') ?? '').trim()
             const field = (block.getFieldValue('FIELD') ?? '').trim()
             const op = block.getFieldValue('OPERATOR') ?? '=='
             const value = (block.getFieldValue('VALUE') ?? '').trim()
-            return field ? `${field} ${op} ${value}` : ''
+            const prefix = binding ? `${binding} : ` : ''
+            return field ? `${prefix}${field} ${op} ${value}` : ''
         }
         case 'drool_binding_constraint': {
             const binding = (block.getFieldValue('BINDING') ?? '').trim()

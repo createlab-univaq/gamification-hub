@@ -297,8 +297,9 @@ function constraintToBlock(constraint: Constraint): object | null {
     switch (constraint.kind) {
         case 'FieldConstraint':
             return {
-                type: 'drool_field_constraint',
+                type: constraint.binding ? 'drool_bound_field_constraint' : 'drool_field_constraint',
                 fields: {
+                    ...(constraint.binding && {BINDING: constraint.binding}),
                     FIELD: constraint.field,
                     OPERATOR: constraint.operator,
                     VALUE: constraint.value,
