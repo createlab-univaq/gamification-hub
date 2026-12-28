@@ -770,13 +770,30 @@ public class DroolsEngine implements GameEngine {
     private Map<String, Message> compileResources(KieFileSystem kfs) {
         KieServices ks = KieServices.get();
         KieBuilder kieBuilder = ks.newKieBuilder(kfs);
-        kieBuilder.buildAll(ExecutableModelProject.class);
+        try {
+            kieBuilder.buildAll(ExecutableModelProject.class);
+        } catch (RuntimeException e) {
+            logger.error("Drools failed while compiling the rules", e);
+            Message failure = getCompilerFailureMessage(e);
+            return new HashMap<>(Map.of(String.valueOf(failure.getId()), failure));
+        }
         return collectErrors(kieBuilder.getResults());
+    }
+
+    private Message getCompilerFailureMessage(RuntimeException exception) {
+        String reason = StringUtils.isBlank(exception.getMessage())
+                ? "check that every variable it uses is defined"
+                : exception.getMessage().strip().lines().findFirst().orElse("");
+        return new MessageImpl(0,
+                Message.Level.ERROR,
+                "",
+                StringUtils.abbreviate("Drools could not compile the rule: " + reason, 200)
+        );
     }
 
     private static boolean isArityError(Message msg) {
         String text = msg.getText();
-        return text != null && ARITY_ERROR_PATTERN.matcher(text).find();
+        return text != null && !text.startsWith("Java source of ") && ARITY_ERROR_PATTERN.matcher(text).find();
     }
 
     private Message getArityFallBackMessage(Message message) {

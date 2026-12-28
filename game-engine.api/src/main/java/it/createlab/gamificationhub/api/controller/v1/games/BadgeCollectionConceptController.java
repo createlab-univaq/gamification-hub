@@ -68,7 +68,13 @@ public class BadgeCollectionConceptController extends BaseGameController {
                 .orElseThrow(() -> new EntityNotFoundException("BadgeCollectionConcept", collectionId, ErrorCodes.BADGE_NOT_FOUND));
     }
 
-    @Operation(summary = "Add a badge collection", description = "Creates a new badge collection concept.")
+    private boolean isNameTaken(Set<GameConcept> concepts, BadgeCollectionDTO dto) {
+        return concepts.stream().anyMatch(gc -> gc instanceof BadgeCollectionConcept
+                && gc.getName().equals(dto.getName())
+                && !Objects.equals(gc.getId(), dto.getId()));
+    }
+
+    @Operation(summary = "Add a badge collection", description = "Creates a new badge collection concept. Rejects a name that already exists.")
     @PostMapping
     public ResponseEntity<BadgeCollectionDTO> addBadgeCollection(
             @PathVariable String gameId, @RequestBody BadgeCollectionDTO dto) {
@@ -77,6 +83,9 @@ public class BadgeCollectionConceptController extends BaseGameController {
             throw new EntityCreationException("Badge Collection", "New badge collections cannot already have an ID", ErrorCodes.BADGE_CREATION);
         }
         Game game = findGameByIdOrThrow(gameId);
+        if (isNameTaken(gameService.readConceptInstances(game.getId()), dto)) {
+            throw new EntityCreationException("Badge Collection", "Badge collection %s already exists".formatted(dto.getName()), ErrorCodes.BADGE_CREATION);
+        }
         BadgeCollectionConcept badge = badgeCollectionMapper.toEntity(dto);
         badge.setId(GameConceptUtils.newId());
         gameService.addConceptInstance(game.getId(), badge);
@@ -97,6 +106,10 @@ public class BadgeCollectionConceptController extends BaseGameController {
                 .orElseThrow(() -> new EntityNotFoundException("BadgeCollectionConcept", collectionId, ErrorCodes.BADGE_NOT_FOUND));
 
         dto.setId(collectionId);
+        if (isNameTaken(concepts, dto)) {
+            throw new EntityCreationException("Badge Collection", "Badge collection %s already exists".formatted(dto.getName()), ErrorCodes.BADGE_CREATION);
+        }
+
         badgeCollectionMapper.updateEntity(badge, dto);
 
         Set<GameConcept> filteredConcepts = concepts.stream()
