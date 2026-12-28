@@ -50,6 +50,7 @@ export const TOOLBOX = {
             colour: String(BLOCK_COLORS.constraint),
             contents: [
                 { kind: 'block', type: 'drool_field_constraint' },
+                { kind: 'block', type: 'drool_bound_field_constraint' },
                 { kind: 'block', type: 'drool_binding_constraint' },
                 { kind: 'block', type: 'drool_raw_constraint' },
             ],

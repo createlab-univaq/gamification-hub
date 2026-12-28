@@ -270,6 +270,22 @@ const BLOCK_DEFS = [
     },
 
     {
+        type: 'drool_bound_field_constraint',
+        message0: '%1 : %2 %3 %4',
+        args0: [
+            {type: 'field_input', name: 'BINDING', text: '$val'},
+            {type: 'field_input', name: 'FIELD', text: 'name'},
+            {type: 'field_dropdown', name: 'OPERATOR', options: OPERATOR_OPTIONS},
+            {type: 'field_input', name: 'VALUE', text: '"p1"'},
+        ],
+        previousStatement: 'Constraint',
+        nextStatement: 'Constraint',
+        colour: BLOCK_COLORS.constraint,
+        tooltip: 'A field constraint that also binds the field: $var : field operator value.',
+        helpUrl: '',
+    },
+
+    {
         type: 'drool_binding_constraint',
         message0: '%1 : %2',
         args0: [

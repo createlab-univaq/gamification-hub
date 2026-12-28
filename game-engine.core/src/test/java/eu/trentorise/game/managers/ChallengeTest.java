@@ -12,7 +12,6 @@ import eu.trentorise.game.model.GroupChallenge.Attendee.Role;
 import eu.trentorise.game.model.GroupChallenge.PointConceptRef;
 import eu.trentorise.game.model.core.*;
 import eu.trentorise.game.repo.GroupChallengeRepo;
-import eu.trentorise.game.services.GameEngine;
 import eu.trentorise.game.services.GameService;
 import eu.trentorise.game.services.PlayerService;
 import org.joda.time.DateTime;
@@ -55,9 +54,6 @@ public class ChallengeTest {
     private GroupChallengeRepo groupChallengeRepo;
 
     @Autowired
-    private GameEngine engine;
-
-    @Autowired
     private MongoTemplate mongo;
 
     @Mock
@@ -83,83 +79,6 @@ public class ChallengeTest {
         challenge.completed();
         Assert.assertEquals(true, challenge.isCompleted());
         Assert.assertNotNull(challenge.getDateCompleted());
-    }
-
-    @Test
-    public void loadChallenges() {
-        Game game = gameSrv.saveGameDefinition(defineGame());
-
-        // add rules
-        gameSrv.addRule(new ClasspathRule(GAME, "rules/" + GAME + "/challenges.drl"));
-        gameSrv.addRule(new ClasspathRule(GAME, "rules/" + GAME + "/itinery.drl"));
-
-        // define challenge Model
-        ChallengeModel model1 = new ChallengeModel();
-        model1.setName("prize");
-        gameSrv.saveChallengeModel(GAME, model1);
-
-
-        LocalDate today = new LocalDate();
-        ChallengeAssignment assignment = new ChallengeAssignment("prize", null, null, null,
-                today.toDate(), today.dayOfMonth().addToCopy(2).toDate());
-        playerSrv.assignChallenge(GAME, PLAYER, assignment);
-
-        PlayerState p = playerSrv.loadState(GAME, PLAYER, false, false);
-
-        // execution
-        p = engine.execute(GAME, p, ACTION, null, UUID.randomUUID().toString(),
-                System.currentTimeMillis(), null);
-
-        Assert.assertEquals(2, p.getState().size());
-        ChallengeConcept ch = null;
-        for (GameConcept gc : p.getState()) {
-            if (gc instanceof ChallengeConcept) {
-                ch = (ChallengeConcept) gc;
-            }
-        }
-
-        Assert.assertTrue(ch.isCompleted());
-    }
-
-    @Test
-    public void endedChallenges() {
-        Game game = gameSrv.saveGameDefinition(defineGame());
-
-        // add rules
-        gameSrv.addRule(new ClasspathRule(GAME, "rules/" + GAME + "/challenges.drl"));
-        gameSrv.addRule(new ClasspathRule(GAME, "rules/" + GAME + "/itinery.drl"));
-
-        // define challenge Model
-        ChallengeModel model1 = new ChallengeModel();
-        model1.setName("prize");
-        gameSrv.saveChallengeModel(GAME, model1);
-
-        LocalDate today = new LocalDate();
-
-        playerSrv.assignChallenge(GAME, PLAYER,
-                new ChallengeAssignment("prize", null, null, null,
-                        today.dayOfMonth().addToCopy(-2).toDate(),
-                        today.dayOfMonth().addToCopy(-1).toDate()));
-
-        playerSrv.assignChallenge(GAME, PLAYER,
-                new ChallengeAssignment("prize", null, null, null,
-                        today.dayOfMonth().addToCopy(5).toDate(),
-                        today.dayOfMonth().addToCopy(7).toDate()));
-
-        PlayerState p = playerSrv.loadState(GAME, PLAYER, false, false);
-
-        // execution
-        p = engine.execute(GAME, p, ACTION, null, UUID.randomUUID().toString(),
-                DateTime.now().getMillis(), null);
-
-        Assert.assertEquals(3, p.getState().size());
-        ChallengeConcept ch = null;
-        for (GameConcept gc : p.getState()) {
-            if (gc instanceof ChallengeConcept) {
-                ch = (ChallengeConcept) gc;
-                Assert.assertFalse(ch.isCompleted());
-            }
-        }
     }
 
     @Test

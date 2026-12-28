@@ -74,7 +74,13 @@ public class PointConceptController extends BaseGameController {
                 .orElseThrow(() -> new EntityNotFoundException("PointConcept", pointId, ErrorCodes.POINT_CONCEPT_NOT_FOUND));
     }
 
-    @Operation(summary = "Add a point concept", description = "Creates a new point concept (score initialized to 0).")
+    private boolean isNameTaken(Set<GameConcept> concepts, PointConceptDTO dto) {
+        return concepts.stream().anyMatch(gc -> gc instanceof PointConcept
+                && gc.getName().equals(dto.getName())
+                && !Objects.equals(gc.getId(), dto.getId()));
+    }
+
+    @Operation(summary = "Add a point concept", description = "Creates a new point concept (score initialized to 0). Rejects a name that already exists.")
     @PostMapping
     public ResponseEntity<PointConceptDTO> addPoint(@PathVariable String gameId,
                                                     @RequestBody @Valid PointConceptDTO dto) {
@@ -83,6 +89,9 @@ public class PointConceptController extends BaseGameController {
             throw new EntityCreationException("Point Concept", "A new point concept cannot already have an ID", ErrorCodes.POINT_CONCEPT_CREATION);
         }
         Game game = findGameByIdOrThrow(gameId);
+        if (isNameTaken(gameService.readConceptInstances(game.getId()), dto)) {
+            throw new EntityCreationException("Point Concept", "Point concept %s already exists".formatted(dto.getName()), ErrorCodes.POINT_CONCEPT_CREATION);
+        }
         PointConcept point = pointConceptMapper.toEntity(dto);
         point.setId(GameConceptUtils.newId());
         point.setScore(0.0);
@@ -103,6 +112,10 @@ public class PointConceptController extends BaseGameController {
                 .findFirst()
                 .map(gc -> (PointConcept) gc)
                 .orElseThrow(() -> new EntityNotFoundException("PointConcept", pointId, ErrorCodes.POINT_CONCEPT_NOT_FOUND));
+
+        if (isNameTaken(concepts, pointConceptDTO)) {
+            throw new EntityCreationException("Point Concept", "Point concept %s already exists".formatted(pointConceptDTO.getName()), ErrorCodes.POINT_CONCEPT_CREATION);
+        }
 
         // Captured before the mapper replaces the map, so periods the designer removed can be unset.
         Set<String> previousPeriodIds = new HashSet<>(pc.getPeriods().keySet());
